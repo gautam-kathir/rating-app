@@ -1,0 +1,33 @@
+name: Build React App
+
+on:
+  push:
+    branches: [ "main" ] # Triggers on push to the main branch
+  pull_request:
+    branches: [ "main" ] # Triggers on pull requests to main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 # Clones your code to the runner
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '21' # Use your project's Node version
+          cache: 'npm' # Speeds up future builds by caching dependencies
+
+      - name: Install dependencies
+        run: npm ci # "Clean install" for consistent builds
+
+      - name: Build project
+        run: npm run build # Generates the production-ready 'dist' or 'build' folder
+        
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-files
+          path: dist # Change to 'build' if using Create React App
